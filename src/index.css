@@ -293,6 +293,25 @@ All colors MUST be HSL.
     animation: floatC 17s ease-in-out infinite;
   }
 
+  @keyframes wallpaperDrift {
+    0%, 100% { transform: scale(1.08) translate3d(0, 0, 0); }
+    50% { transform: scale(1.15) translate3d(-1.5%, -1.5%, 0); }
+  }
+
+  .animate-wallpaper-drift {
+    animation: wallpaperDrift 40s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-wallpaper-drift,
+    .animate-float-slow,
+    .animate-float-slower,
+    .animate-float-slowest {
+      animation: none;
+    }
+  }
+
+
 
   .tag-financing {
     @apply bg-[hsl(var(--tag-financing))] text-primary;
