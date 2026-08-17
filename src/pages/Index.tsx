@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import Header from "@/components/Header";
+import DynamicWallpaper from "@/components/DynamicWallpaper";
+
 import HeroSection from "@/components/HeroSection";
 import IntroSection from "@/components/IntroSection";
 import { Calendar } from "@/components/ui/calendar";
@@ -83,8 +85,10 @@ const Index = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background animate-fade-in">
+    <div className="min-h-screen animate-fade-in">
+      <DynamicWallpaper />
       <Header />
+
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <HeroSection
