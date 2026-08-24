@@ -1,5 +1,9 @@
 import Header from "@/components/Header";
 import { Mail, Instagram, Twitter } from "lucide-react";
+import authorDavid from "@/assets/author-1.jpg";
+import authorEmma from "@/assets/author-4.jpg";
+import authorMarcus from "@/assets/author-3.jpg";
+import authorSofia from "@/assets/author-2.jpg";
 
 const Authors = () => {
   const authors = [
@@ -7,28 +11,28 @@ const Authors = () => {
       name: "Emma Thompson",
       role: "Wellness Editor",
       bio: "Emma is a certified wellness coach and nutritionist with over 10 years of experience helping people create sustainable self-care practices. She believes in holistic approaches to health that honor both body and mind.",
-      image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=800&q=80",
+      image: authorEmma,
       articles: 24,
     },
     {
       name: "Marcus Chen",
       role: "Travel Writer",
       bio: "Having visited over 60 countries, Marcus specializes in slow travel and cultural immersion. His writing explores how travel can be both transformative and sustainable, emphasizing meaningful connection over tourist checklists.",
-      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80",
+      image: authorMarcus,
       articles: 31,
     },
     {
       name: "Sofia Rodriguez",
       role: "Creativity Columnist",
       bio: "Sofia is a multidisciplinary artist and creative consultant who helps individuals and teams unlock their creative potential. She's passionate about making creativity accessible to everyone, not just 'artists.'",
-      image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80",
+      image: authorSofia,
       articles: 19,
     },
     {
       name: "David Kim",
       role: "Personal Growth Writer",
       bio: "David combines insights from psychology, philosophy, and personal experience to explore what it means to live intentionally. His thoughtful approach to growth emphasizes progress over perfection.",
-      image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=800&q=80",
+      image: authorDavid,
       articles: 27,
     },
   ];

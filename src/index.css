@@ -8,118 +8,121 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    /* Palette: Jungle Green, Baltic Blue, White, Sea Green, Muted Teal */
-    --background: 0 0% 100%;
-    --foreground: 204 66% 18%;
+    /* Palette: CyberGRC — deep navy operations-center backdrop, cyan signal glow, gold governance accent */
+    --background: 217 50% 7%;
+    --foreground: 210 30% 97%;
 
-    --card: 162 30% 98%;
-    --card-foreground: 204 66% 18%;
+    --card: 217 42% 11%;
+    --card-foreground: 210 30% 97%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 204 66% 18%;
+    --popover: 217 48% 9%;
+    --popover-foreground: 210 30% 97%;
 
-    --primary: 204 66% 32%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 189 92% 54%;
+    --primary-foreground: 217 50% 8%;
 
-    --secondary: 162 30% 90%;
-    --secondary-foreground: 204 66% 20%;
+    --secondary: 217 35% 16%;
+    --secondary-foreground: 210 25% 95%;
 
-    --muted: 162 25% 94%;
-    --muted-foreground: 204 20% 40%;
+    --muted: 217 32% 14%;
+    --muted-foreground: 215 18% 64%;
 
-    --accent: 141 47% 47%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 38 88% 58%;
+    --accent-foreground: 217 50% 10%;
 
-    --destructive: 0 72% 48%;
+    --destructive: 0 75% 58%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 162 22% 86%;
-    --input: 162 22% 86%;
-    --ring: 156 66% 33%;
+    --border: 217 30% 20%;
+    --input: 217 30% 20%;
+    --ring: 189 92% 54%;
 
-    --radius: 1rem;
+    --radius: 0.85rem;
 
     /* Custom design tokens */
-    --tag-financing: 204 66% 45%;
-    --tag-lifestyle: 141 47% 55%;
-    --tag-community: 162 30% 57%;
-    --tag-wellness: 156 66% 40%;
-    --tag-travel: 204 50% 60%;
-    --tag-creativity: 162 40% 50%;
-    --tag-growth: 141 40% 60%;
+    --tag-financing: 189 70% 45%;
+    --tag-lifestyle: 38 75% 52%;
+    --tag-community: 200 45% 50%;
+    --tag-wellness: 168 55% 42%;
+    --tag-travel: 217 55% 55%;
+    --tag-creativity: 265 45% 60%;
+    --tag-growth: 141 45% 48%;
 
     /* Polish design tokens */
-    --cream: 162 30% 92%;
-    --cream-foreground: 204 66% 20%;
-    --surface-elevated: 0 0% 100%;
-    --shadow-soft: 204 66% 20%;
+    --cream: 217 35% 17%;
+    --cream-foreground: 210 30% 97%;
+    --surface-elevated: 217 42% 12%;
+    --shadow-soft: 220 60% 3%;
+    --glow: 189 92% 54%;
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
     /* Calendar category tokens */
-    --category-meetings: 204 66% 32%;
-    --category-audits: 162 30% 45%;
-    --category-compliance: 156 66% 33%;
-    --category-training: 141 47% 47%;
+    --category-meetings: 217 70% 58%;
+    --category-audits: 265 45% 62%;
+    --category-compliance: 168 60% 45%;
+    --category-training: 38 80% 55%;
 
     /* Calendar status tokens */
-    --status-completed: 141 47% 47%;
-    --status-overdue: 0 72% 48%;
-    --priority-high: 25 80% 50%;
+    --status-completed: 158 55% 48%;
+    --status-overdue: 0 75% 58%;
+    --priority-high: 25 85% 55%;
   }
 
   .dark {
-    --background: 204 45% 10%;
+    /* Night-ops variant — deeper black-navy, brighter glow */
+    --background: 220 58% 4%;
     --foreground: 0 0% 100%;
 
-    --card: 204 40% 14%;
+    --card: 220 48% 7%;
     --card-foreground: 0 0% 100%;
 
-    --popover: 204 45% 10%;
+    --popover: 220 56% 5%;
     --popover-foreground: 0 0% 100%;
 
-    --primary: 141 47% 47%;
-    --primary-foreground: 204 66% 12%;
+    --primary: 189 100% 60%;
+    --primary-foreground: 220 58% 5%;
 
-    --secondary: 204 35% 22%;
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 220 42% 10%;
+    --secondary-foreground: 0 0% 98%;
 
-    --muted: 204 30% 20%;
-    --muted-foreground: 162 20% 70%;
+    --muted: 220 38% 9%;
+    --muted-foreground: 215 20% 58%;
 
-    --accent: 156 66% 33%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 40 92% 62%;
+    --accent-foreground: 220 58% 6%;
 
-    --destructive: 0 62% 50%;
+    --destructive: 0 70% 55%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 204 30% 22%;
-    --input: 204 30% 22%;
-    --ring: 141 47% 47%;
+    --border: 220 35% 14%;
+    --input: 220 35% 14%;
+    --ring: 189 100% 60%;
 
     /* Dark mode tag colors */
-    --tag-financing: 204 50% 40%;
-    --tag-lifestyle: 141 40% 38%;
-    --tag-community: 162 30% 38%;
-    --tag-wellness: 156 50% 32%;
-    --tag-travel: 204 40% 42%;
-    --tag-creativity: 162 35% 40%;
-    --tag-growth: 141 35% 40%;
+    --tag-financing: 189 80% 55%;
+    --tag-lifestyle: 40 82% 58%;
+    --tag-community: 200 55% 58%;
+    --tag-wellness: 168 62% 48%;
+    --tag-travel: 217 62% 62%;
+    --tag-creativity: 265 55% 66%;
+    --tag-growth: 141 50% 54%;
 
     /* Dark mode polish tokens */
-    --cream: 204 35% 20%;
+    --cream: 220 40% 11%;
     --cream-foreground: 0 0% 100%;
-    --surface-elevated: 204 40% 16%;
-    --shadow-soft: 0 0% 0%;
+    --surface-elevated: 220 45% 8%;
+    --shadow-soft: 222 70% 2%;
+    --glow: 189 100% 60%;
 
     /* Dark calendar category tokens */
-    --category-meetings: 204 60% 45%;
-    --category-audits: 162 30% 50%;
-    --category-compliance: 156 55% 38%;
-    --category-training: 141 45% 45%;
+    --category-meetings: 217 78% 64%;
+    --category-audits: 265 55% 68%;
+    --category-compliance: 168 65% 50%;
+    --category-training: 40 85% 60%;
 
-    --status-completed: 141 45% 42%;
-    --status-overdue: 0 60% 50%;
-    --priority-high: 25 70% 48%;
+    --status-completed: 158 60% 52%;
+    --status-overdue: 0 70% 55%;
+    --priority-high: 25 88% 58%;
   }
 
 }
@@ -145,20 +148,42 @@ All colors MUST be HSL.
 @layer utilities {
   .card-hover {
     @apply transition-all duration-500 hover:scale-[1.02];
-    box-shadow: 0 4px 20px -4px hsl(var(--shadow-soft) / 0.1);
+    box-shadow: 0 4px 20px -4px hsl(var(--shadow-soft) / 0.4);
   }
 
   .card-hover:hover {
-    box-shadow: 0 20px 40px -10px hsl(var(--shadow-soft) / 0.15);
+    box-shadow: 0 20px 40px -10px hsl(var(--shadow-soft) / 0.6), 0 0 0 1px hsl(var(--glow) / 0.25), 0 0 24px -4px hsl(var(--glow) / 0.35);
   }
 
   .pill-nav {
-    @apply rounded-full bg-[hsl(var(--surface-elevated))] backdrop-blur-lg border border-border/50;
+    @apply rounded-full bg-[hsl(var(--surface-elevated)/0.85)] backdrop-blur-lg border border-[hsl(var(--glow)/0.15)];
+    box-shadow: 0 8px 30px -8px hsl(var(--shadow-soft) / 0.6);
   }
 
   .floating-button {
-    @apply w-12 h-12 rounded-full bg-[hsl(var(--cream)/0.9)] backdrop-blur-sm flex items-center justify-center text-[hsl(var(--cream-foreground))] hover:bg-[hsl(var(--cream))] hover:scale-110 transition-all duration-300;
-    box-shadow: 0 4px 12px -2px hsl(var(--shadow-soft) / 0.15);
+    @apply w-12 h-12 rounded-full bg-[hsl(var(--cream)/0.9)] backdrop-blur-sm flex items-center justify-center text-[hsl(var(--cream-foreground))] hover:bg-[hsl(var(--cream))] hover:scale-110 transition-all duration-300 border border-[hsl(var(--glow)/0.2)];
+    box-shadow: 0 4px 12px -2px hsl(var(--shadow-soft) / 0.5);
+  }
+
+  /* Glowing security-grid backdrop, used site-wide by DynamicWallpaper */
+  .grc-grid {
+    background-image:
+      linear-gradient(hsl(var(--glow) / 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--glow) / 0.07) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  .grc-dots {
+    background-image: radial-gradient(hsl(var(--glow) / 0.35) 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
+  .text-glow {
+    text-shadow: 0 0 24px hsl(var(--glow) / 0.5);
+  }
+
+  .glow-ring {
+    box-shadow: 0 0 0 1px hsl(var(--glow) / 0.3), 0 0 40px hsl(var(--glow) / 0.25);
   }
 
   /* Animation keyframes */
@@ -302,11 +327,36 @@ All colors MUST be HSL.
     animation: wallpaperDrift 40s ease-in-out infinite;
   }
 
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.55; filter: drop-shadow(0 0 18px hsl(var(--glow) / 0.55)); }
+    50% { opacity: 1; filter: drop-shadow(0 0 36px hsl(var(--glow) / 0.85)); }
+  }
+
+  .animate-pulse-glow {
+    animation: pulseGlow 3.5s ease-in-out infinite;
+  }
+
+  @keyframes spinSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .animate-spin-slow {
+    animation: spinSlow 30s linear infinite;
+  }
+
+  .animate-spin-slow-reverse {
+    animation: spinSlow 22s linear infinite reverse;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .animate-wallpaper-drift,
     .animate-float-slow,
     .animate-float-slower,
-    .animate-float-slowest {
+    .animate-float-slowest,
+    .animate-pulse-glow,
+    .animate-spin-slow,
+    .animate-spin-slow-reverse {
       animation: none;
     }
   }
@@ -347,6 +397,9 @@ All colors MUST be HSL.
   position: relative;
   font-weight: 600;
   color: hsl(var(--primary)) !important;
+}
+.has-event[aria-selected="true"] {
+  color: hsl(var(--primary-foreground)) !important;
 }
 .has-event::after {
   content: "";

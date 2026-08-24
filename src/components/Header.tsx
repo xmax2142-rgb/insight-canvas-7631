@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Menu, X, Moon, Sun, Shield, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -37,7 +38,7 @@ const Header = () => {
           {/* Logo */}
           <div className="flex items-center min-w-0">
             <a href="/" className="flex items-center gap-1.5 sm:gap-2">
-              <div className="w-7 h-7 sm:w-8 sm:h-8 bg-primary rounded-lg flex items-center justify-center flex-shrink-0">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 bg-primary rounded-lg flex items-center justify-center flex-shrink-0 glow-ring">
                 <Shield className="w-4 h-4 sm:w-5 sm:h-5 text-primary-foreground" />
               </div>
               <span className="text-base sm:text-xl font-bold font-serif truncate">CyberGRC</span>
@@ -80,9 +81,11 @@ const Header = () => {
               )}
             </button>
             
-            <Button className="hidden md:flex bg-primary hover:bg-primary/90 text-primary-foreground rounded-full px-6 py-2 hover:scale-105 transition-all gap-2">
-              <Settings className="w-4 h-4" />
-              Settings
+            <Button asChild className="hidden md:flex bg-primary hover:bg-primary/90 text-primary-foreground rounded-full px-6 py-2 hover:scale-105 transition-all gap-2">
+              <Link to="/settings">
+                <Settings className="w-4 h-4" />
+                Settings
+              </Link>
             </Button>
 
             {/* Mobile Menu Button */}
@@ -118,9 +121,11 @@ const Header = () => {
               <a href="/compliance" className="text-sm font-medium hover:text-accent transition-colors">
                 Compliance
               </a>
-              <Button className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-full w-full gap-2">
-                <Settings className="w-4 h-4" />
-                Settings
+              <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-full w-full gap-2">
+                <Link to="/settings">
+                  <Settings className="w-4 h-4" />
+                  Settings
+                </Link>
               </Button>
             </nav>
           </div>

@@ -1,3 +1,14 @@
+import articleCreativity from "@/assets/article-creativity.jpg";
+import articleNature from "@/assets/article-nature.jpg";
+import articleProductivity from "@/assets/article-productivity.jpg";
+import articleTravel from "@/assets/article-travel.jpg";
+import articleWellness from "@/assets/article-wellness.jpg";
+import articleWriting from "@/assets/article-writing.jpg";
+import authorDavid from "@/assets/author-1.jpg";
+import authorEmma from "@/assets/author-4.jpg";
+import authorMarcus from "@/assets/author-3.jpg";
+import authorSofia from "@/assets/author-2.jpg";
+
 export interface Article {
   id: string;
   title: string;
@@ -30,10 +41,10 @@ export const articles: Article[] = [
     category: "Financing",
     date: "Oct 16, 2024",
     readTime: "5 min",
-    image: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=1920&q=80",
+    image: articleProductivity,
     author: {
       name: "David Kim",
-      avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=800&q=80",
+      avatar: authorDavid,
       bio: "Financial wellness writer and personal growth advocate",
     },
     content: {
@@ -67,10 +78,10 @@ export const articles: Article[] = [
     category: "Lifestyle",
     date: "Oct 23, 2024",
     readTime: "6 min",
-    image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?w=1920&q=80",
+    image: articleWriting,
     author: {
       name: "Sofia Rodriguez",
-      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&q=80",
+      avatar: authorSofia,
       bio: "Creative writer and mindfulness practitioner",
     },
     content: {
@@ -104,10 +115,10 @@ export const articles: Article[] = [
     category: "Community",
     date: "Dec 4, 2024",
     readTime: "5 min",
-    image: "https://images.unsplash.com/photo-1511988617509-a57c8a288659?w=1920&q=80",
+    image: articleNature,
     author: {
       name: "Marcus Chen",
-      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80",
+      avatar: authorMarcus,
       bio: "Community builder and contemplative writer",
     },
     content: {
@@ -141,10 +152,10 @@ export const articles: Article[] = [
     category: "Wellness",
     date: "Mar 19, 2025",
     readTime: "7 min",
-    image: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=1920&q=80",
+    image: articleWellness,
     author: {
       name: "Emma Thompson",
-      avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=800&q=80",
+      avatar: authorEmma,
       bio: "Certified wellness coach and holistic health practitioner",
     },
     content: {
@@ -182,10 +193,10 @@ export const articles: Article[] = [
     category: "Travel",
     date: "Mar 15, 2025",
     readTime: "8 min",
-    image: "https://images.unsplash.com/photo-1488085061387-422e29b40080?w=1920&q=80",
+    image: articleTravel,
     author: {
       name: "Marcus Chen",
-      avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80",
+      avatar: authorMarcus,
       bio: "Slow travel advocate and cultural immersion specialist",
     },
     content: {
@@ -223,10 +234,10 @@ export const articles: Article[] = [
     category: "Growth",
     date: "Mar 10, 2025",
     readTime: "6 min",
-    image: "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=1920&q=80",
+    image: articleCreativity,
     author: {
       name: "David Kim",
-      avatar: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=800&q=80",
+      avatar: authorDavid,
       bio: "Minimalism advocate and intentional living coach",
     },
     content: {
