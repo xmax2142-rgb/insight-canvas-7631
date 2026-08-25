@@ -13,7 +13,19 @@ export function DroppableDay({ date, children, className, onClick }: DroppableDa
   const { isOver, setNodeRef } = useDroppable({ id: date.toISOString(), data: { date } });
 
   return (
-    <div ref={setNodeRef} onClick={onClick} className={cn(className, "transition-all duration-300 ease-out", isOver && "bg-gradient-to-br from-white/15 via-white/10 to-white/5 ring-2 ring-white/40 ring-inset scale-[1.02] shadow-xl shadow-white/10")}>
+    <div
+      ref={setNodeRef}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onClick={onClick}
+      onKeyDown={(event) => {
+        if (onClick && (event.key === "Enter" || event.key === " ")) {
+          event.preventDefault();
+          onClick();
+        }
+      }}
+      className={cn(className, "transition-all duration-300 ease-out", onClick && "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset", isOver && "bg-gradient-to-br from-white/15 via-white/10 to-white/5 ring-2 ring-white/40 ring-inset scale-[1.02] shadow-xl shadow-white/10")}
+    >
       {children}
     </div>
   );

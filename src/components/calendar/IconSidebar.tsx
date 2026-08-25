@@ -3,10 +3,11 @@ import { LayoutGrid, Calendar, FileText, CheckSquare, Settings, Moon, Sun, Shiel
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { SettingsPanel } from "./SettingsPanel";
 import { ProfileDropdown } from "./ProfileDropdown";
 import { Link } from "react-router-dom";
+import { useTheme } from "@/hooks/use-theme";
 
 interface IconSidebarProps { activeSection?: string; onSectionChange?: (section: string) => void; }
 
@@ -20,9 +21,7 @@ const topNavItems = [
 export function IconSidebar({ activeSection = "calendar", onSectionChange }: IconSidebarProps) {
   const { toast } = useToast();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [isDark, setIsDark] = useState(() => typeof window !== "undefined" ? document.documentElement.classList.contains("dark") : true);
-
-  useEffect(() => { if (isDark) document.documentElement.classList.add("dark"); else document.documentElement.classList.remove("dark"); }, [isDark]);
+  const { isDark, toggleTheme } = useTheme();
 
   return (
     <TooltipProvider delayDuration={100}>
@@ -50,7 +49,7 @@ export function IconSidebar({ activeSection = "calendar", onSectionChange }: Ico
         <div className="flex flex-col items-center gap-2 px-2 mt-auto">
           <Tooltip><TooltipTrigger asChild><Link to="/"><Button variant="ghost" size="icon" className="w-11 h-11 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary/50"><Home className="h-5 w-5" /></Button></Link></TooltipTrigger><TooltipContent side="right" className="bg-card border-border/50">Home</TooltipContent></Tooltip>
           <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)} className="w-11 h-11 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary/50"><Settings className="h-5 w-5" /></Button></TooltipTrigger><TooltipContent side="right" className="bg-card border-border/50">Settings</TooltipContent></Tooltip>
-          <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={() => { setIsDark(!isDark); toast({ title: isDark ? "Light Mode" : "Dark Mode" }); }} className="w-11 h-11 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary/50">{isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</Button></TooltipTrigger><TooltipContent side="right" className="bg-card border-border/50">{isDark ? "Light Mode" : "Dark Mode"}</TooltipContent></Tooltip>
+          <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" onClick={() => { toggleTheme(); toast({ title: isDark ? "Light Mode" : "Dark Mode" }); }} className="w-11 h-11 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary/50">{isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</Button></TooltipTrigger><TooltipContent side="right" className="bg-card border-border/50">{isDark ? "Light Mode" : "Dark Mode"}</TooltipContent></Tooltip>
           <div className="mt-2"><ProfileDropdown onOpenSettings={() => setSettingsOpen(true)} /></div>
         </div>
       </div>

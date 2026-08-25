@@ -220,9 +220,8 @@ const tools = {
     description: "Navigate the user to a route in the app. Call get_page_structure first if unsure which routes exist.",
     inputSchema: z.object({
       path: z.enum([
-        "/", "/events", "/violations",
+        "/", "/events", "/violations", "/compliance", "/settings",
         "/remediation", "/remediation/admin", "/remediation/dashboard",
-        "/about", "/authors", "/contact", "/style-guide", "/privacy", "/terms",
       ]),
     }),
   }),

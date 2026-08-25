@@ -245,9 +245,7 @@ function AgendaView({ currentDate, events, onEventClick }: { currentDate: Date; 
               </div>
               <div className="space-y-2 pl-4 border-l-2 border-border/30">
                 {dayEvents.map((ev) => (
-                  <button key={ev.id} onClick={() => onEventClick(ev)} className="w-full text-left">
-                    <DraggableEventCard event={ev} onClick={() => onEventClick(ev)} />
-                  </button>
+                  <DraggableEventCard key={ev.id} event={ev} onClick={() => onEventClick(ev)} />
                 ))}
               </div>
             </div>

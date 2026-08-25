@@ -39,15 +39,6 @@ All colors MUST be HSL.
 
     --radius: 0.85rem;
 
-    /* Custom design tokens */
-    --tag-financing: 189 70% 45%;
-    --tag-lifestyle: 38 75% 52%;
-    --tag-community: 200 45% 50%;
-    --tag-wellness: 168 55% 42%;
-    --tag-travel: 217 55% 55%;
-    --tag-creativity: 265 45% 60%;
-    --tag-growth: 141 45% 48%;
-
     /* Polish design tokens */
     --cream: 217 35% 17%;
     --cream-foreground: 210 30% 97%;
@@ -97,15 +88,6 @@ All colors MUST be HSL.
     --border: 220 35% 14%;
     --input: 220 35% 14%;
     --ring: 189 100% 60%;
-
-    /* Dark mode tag colors */
-    --tag-financing: 189 80% 55%;
-    --tag-lifestyle: 40 82% 58%;
-    --tag-community: 200 55% 58%;
-    --tag-wellness: 168 62% 48%;
-    --tag-travel: 217 62% 62%;
-    --tag-creativity: 265 55% 66%;
-    --tag-growth: 141 50% 54%;
 
     /* Dark mode polish tokens */
     --cream: 220 40% 11%;
@@ -350,6 +332,15 @@ All colors MUST be HSL.
   }
 
   @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
+
     .animate-wallpaper-drift,
     .animate-float-slow,
     .animate-float-slower,
@@ -361,35 +352,6 @@ All colors MUST be HSL.
     }
   }
 
-
-
-  .tag-financing {
-    @apply bg-[hsl(var(--tag-financing))] text-primary;
-  }
-
-  .tag-lifestyle {
-    @apply bg-[hsl(var(--tag-lifestyle))] text-primary;
-  }
-
-  .tag-community {
-    @apply bg-[hsl(var(--tag-community))] text-primary;
-  }
-
-  .tag-wellness {
-    @apply bg-[hsl(var(--tag-wellness))] text-primary;
-  }
-
-  .tag-travel {
-    @apply bg-[hsl(var(--tag-travel))] text-primary;
-  }
-
-  .tag-creativity {
-    @apply bg-[hsl(var(--tag-creativity))] text-primary;
-  }
-
-  .tag-growth {
-    @apply bg-[hsl(var(--tag-growth))] text-primary;
-  }
 }
 
 /* Activity Calendar - event date indicators */

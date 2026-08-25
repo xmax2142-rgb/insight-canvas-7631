@@ -1,35 +1,26 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Menu, X, Moon, Sun, Shield, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
+import { useTheme } from "@/hooks/use-theme";
+
+const navigationItems = [
+  { label: "Dashboard", to: "/" },
+  { label: "Violations", to: "/violations" },
+  { label: "Remediation", to: "/remediation" },
+  { label: "Events", to: "/events" },
+  { label: "Settings", to: "/settings" },
+  { label: "Compliance", to: "/compliance" },
+];
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isDark, setIsDark] = useState(false);
+  const { isDark, toggleTheme } = useTheme();
 
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const shouldBeDark = savedTheme === "dark" || (!savedTheme && prefersDark);
-    
-    setIsDark(shouldBeDark);
-    if (shouldBeDark) {
-      document.documentElement.classList.add("dark");
-    }
-  }, []);
-
-  const toggleTheme = () => {
-    const newTheme = !isDark;
-    setIsDark(newTheme);
-    
-    if (newTheme) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-    }
-  };
+  const linkClassName = ({ isActive }: { isActive: boolean }) =>
+    `text-sm font-medium rounded-full px-4 py-2 transition-colors ${
+      isActive ? "bg-primary/10 text-primary" : "hover:bg-muted/60"
+    }`;
 
   return (
     <header className="sticky top-0 z-50 py-2 sm:py-4">
@@ -37,34 +28,21 @@ const Header = () => {
         <div className="flex items-center justify-between h-14 sm:h-16 pill-nav px-4 sm:px-6">
           {/* Logo */}
           <div className="flex items-center min-w-0">
-            <a href="/" className="flex items-center gap-1.5 sm:gap-2">
+            <Link to="/" className="flex items-center gap-1.5 sm:gap-2">
               <div className="w-7 h-7 sm:w-8 sm:h-8 bg-primary rounded-lg flex items-center justify-center flex-shrink-0 glow-ring">
                 <Shield className="w-4 h-4 sm:w-5 sm:h-5 text-primary-foreground" />
               </div>
               <span className="text-base sm:text-xl font-bold font-serif truncate">CyberGRC</span>
-            </a>
+            </Link>
           </div>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-2">
-            <a href="/" className="text-sm font-medium hover:bg-muted/60 rounded-full px-4 py-2 transition-all">
-              Dashboard
-            </a>
-            <a href="/violations" className="text-sm font-medium hover:bg-muted/60 rounded-full px-4 py-2 transition-all">
-              Violations
-            </a>
-            <a href="/remediation" className="text-sm font-medium hover:bg-muted/60 rounded-full px-4 py-2 transition-all">
-              Remediation
-            </a>
-            <a href="/events" className="text-sm font-medium hover:bg-muted/60 rounded-full px-4 py-2 transition-all">
-              Events
-            </a>
-            <a href="/settings" className="text-sm font-medium hover:bg-muted/60 rounded-full px-4 py-2 transition-all">
-              Settings
-            </a>
-            <a href="/compliance" className="text-sm font-medium hover:bg-muted/60 rounded-full px-4 py-2 transition-all">
-              Compliance
-            </a>
+            {navigationItems.map((item) => (
+              <NavLink key={item.to} to={item.to} end={item.to === "/"} className={linkClassName}>
+                {item.label}
+              </NavLink>
+            ))}
           </nav>
 
           {/* Actions */}
@@ -103,24 +81,17 @@ const Header = () => {
         {isMenuOpen && (
           <div className="md:hidden py-4 border-t border-border animate-fade-in">
             <nav className="flex flex-col gap-4">
-              <a href="/" className="text-sm font-medium hover:text-accent transition-colors">
-                Dashboard
-              </a>
-              <a href="/violations" className="text-sm font-medium hover:text-accent transition-colors">
-                Violations
-              </a>
-              <a href="/remediation" className="text-sm font-medium hover:text-accent transition-colors">
-                Remediation
-              </a>
-              <a href="/events" className="text-sm font-medium hover:text-accent transition-colors">
-                Events
-              </a>
-              <a href="/settings" className="text-sm font-medium hover:text-accent transition-colors">
-                Settings
-              </a>
-              <a href="/compliance" className="text-sm font-medium hover:text-accent transition-colors">
-                Compliance
-              </a>
+              {navigationItems.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === "/"}
+                  onClick={() => setIsMenuOpen(false)}
+                  className={linkClassName}
+                >
+                  {item.label}
+                </NavLink>
+              ))}
               <Button asChild className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-full w-full gap-2">
                 <Link to="/settings">
                   <Settings className="w-4 h-4" />
