@@ -99,20 +99,6 @@ const Authors = () => {
           ))}
         </section>
 
-        {/* Join Section */}
-        <section className="text-center py-12 rounded-2xl bg-muted">
-          <h2 className="text-3xl font-bold mb-4">Want to Contribute?</h2>
-          <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">
-            We're always looking for thoughtful voices to join our community. If you have insights 
-            to share on wellness, travel, creativity, or personal growth, we'd love to hear from you.
-          </p>
-          <a
-            href="/contact"
-            className="inline-block px-8 py-3 rounded-full bg-primary text-primary-foreground font-medium hover:bg-primary/90 transition-colors"
-          >
-            Get in Touch
-          </a>
-        </section>
       </main>
     </div>
   );

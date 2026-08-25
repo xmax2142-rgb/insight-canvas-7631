@@ -412,3 +412,372 @@ All colors MUST be HSL.
   border-radius: 50%;
   background: hsl(var(--primary));
 }
+
+/* ==========================================================================
+   Scroll stage — the scroll-as-timeline design layer.
+   Lives in @layer components so every Tailwind utility still wins on top.
+   ========================================================================== */
+@layer components {
+  .sc-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-feature-settings: "tnum" 1, "zero" 1;
+  }
+
+  .sc-num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* --- tones ------------------------------------------------------------ */
+  :where(.sc-readout, .sc-scrub, .sc-tone)[data-tone="primary"] { --tone-c: hsl(var(--primary)); }
+  :where(.sc-readout, .sc-scrub, .sc-tone)[data-tone="accent"]  { --tone-c: hsl(var(--accent)); }
+  :where(.sc-readout, .sc-scrub, .sc-tone)[data-tone="danger"]  { --tone-c: hsl(var(--destructive)); }
+  :where(.sc-readout, .sc-scrub, .sc-tone)[data-tone="warn"]    { --tone-c: hsl(38 92% 58%); }
+  :where(.sc-readout, .sc-scrub, .sc-tone)[data-tone="good"]    { --tone-c: hsl(158 62% 50%); }
+
+  /* --- frames ----------------------------------------------------------- */
+  .sc-scene {
+    --sp: 0;
+    position: relative;
+    scroll-margin-top: 84px;
+  }
+
+  .sc-rule {
+    height: 1px;
+    background: linear-gradient(90deg, hsl(var(--glow) / 0.4), hsl(var(--glow) / 0.07) 40%, transparent);
+  }
+
+  .sc-hair {
+    border-top: 1px solid hsl(var(--glow) / 0.13);
+  }
+
+  /* One-way reveal — armed by the stage loop, never replayed. */
+  .sc-reveal {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  [data-seen] .sc-reveal { opacity: 1; transform: none; }
+  [data-seen] .sc-d1 { transition-delay: 0.07s; }
+  [data-seen] .sc-d2 { transition-delay: 0.14s; }
+  [data-seen] .sc-d3 { transition-delay: 0.21s; }
+  [data-seen] .sc-d4 { transition-delay: 0.28s; }
+  [data-seen] .sc-d5 { transition-delay: 0.35s; }
+  [data-seen] .sc-d6 { transition-delay: 0.42s; }
+
+  /* --- readouts --------------------------------------------------------- */
+  .sc-readout {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+    width: 100%;
+    padding: 1.4rem 1.25rem 1.15rem 1.6rem;
+    text-align: left;
+    border-top: 1px solid hsl(var(--glow) / 0.14);
+    background: linear-gradient(180deg, hsl(var(--card) / 0.5), hsl(var(--card) / 0.12));
+    backdrop-filter: blur(8px);
+    transition:
+      background 0.55s ease,
+      border-color 0.55s ease,
+      transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .sc-readout:hover {
+    transform: translateY(-3px);
+    border-top-color: var(--tone-c, hsl(var(--primary)));
+    background: linear-gradient(180deg, hsl(var(--card) / 0.78), hsl(var(--card) / 0.24));
+  }
+  .sc-readout:focus-visible {
+    outline: 1px solid hsl(var(--ring) / 0.8);
+    outline-offset: 3px;
+  }
+  /* The tile edge mark is drawn by the playhead, not by a timer. */
+  .sc-readout-mark {
+    position: absolute;
+    left: 0;
+    top: -1px;
+    width: 2px;
+    height: calc(clamp(0, (var(--sp) - var(--lag, 0)) * 1.7, 1) * 100%);
+    background: var(--tone-c, hsl(var(--primary)));
+    box-shadow: 0 0 14px -2px var(--tone-c, hsl(var(--primary)));
+  }
+  .sc-readout-icon { color: var(--tone-c, hsl(var(--primary))); opacity: 0.85; }
+
+  /* --- scrubbed bars ---------------------------------------------------- */
+  .sc-scrub {
+    display: block;
+    position: relative;
+    height: 2px;
+    width: 100%;
+    border-radius: 2px;
+    background: hsl(var(--glow) / 0.1);
+    overflow: hidden;
+  }
+  .sc-scrub > i {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    width: calc(clamp(0, (var(--sp) - var(--lag, 0)) * 1.7, 1) * var(--w, 1) * 100%);
+    background: var(--tone-c, hsl(var(--primary)));
+    box-shadow: 0 0 12px -1px var(--tone-c, hsl(var(--primary)));
+  }
+
+  /* --- posture ring ----------------------------------------------------- */
+  .sc-ring-arc {
+    stroke-dasharray: var(--c);
+    stroke-dashoffset: calc(var(--c) * (1 - clamp(0, var(--sp) * 1.2, 1) * var(--t, 0)));
+    filter: drop-shadow(0 0 10px hsl(var(--glow) / 0.55));
+  }
+
+  /* --- typographic reveal, used by the mandate frame -------------------- */
+  .sc-word {
+    --r: clamp(0, (var(--sp) - var(--i, 0) * 0.032) * 4.5, 1);
+    display: inline-block;
+    opacity: var(--r);
+    transform: translateY(calc((1 - var(--r)) * 0.32em));
+  }
+
+  /* --- surfaces --------------------------------------------------------- */
+  .sc-panel {
+    border: 1px solid hsl(var(--glow) / 0.12);
+    background: linear-gradient(180deg, hsl(var(--card) / 0.6), hsl(var(--card) / 0.26));
+    backdrop-filter: blur(10px);
+    border-radius: var(--radius);
+  }
+
+  .sc-hub {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1.65rem 1.5rem 1.5rem;
+    border-top: 1px solid hsl(var(--glow) / 0.14);
+    background: linear-gradient(180deg, hsl(var(--card) / 0.58), hsl(var(--card) / 0.34));
+    backdrop-filter: blur(8px);
+    text-decoration: none;
+    transition:
+      background 0.55s ease,
+      transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .sc-hub::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -1px;
+    height: 1px;
+    width: 0;
+    background: var(--tone-c, hsl(var(--primary)));
+    box-shadow: 0 0 14px -2px var(--tone-c, hsl(var(--primary)));
+    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .sc-hub:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(180deg, hsl(var(--card) / 0.82), hsl(var(--card) / 0.46));
+  }
+  .sc-hub:hover::before { width: 100%; }
+  .sc-hub:focus-visible { outline: 1px solid hsl(var(--ring) / 0.8); outline-offset: 3px; }
+
+  /* --- global playhead hairline ----------------------------------------- */
+  .sc-topline {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 2px;
+    z-index: 60;
+    pointer-events: none;
+    background: hsl(var(--glow) / 0.07);
+  }
+  .sc-topline > i {
+    display: block;
+    height: 100%;
+    transform: scaleX(var(--stage-p, 0));
+    transform-origin: left center;
+    background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent)));
+    box-shadow: 0 0 12px hsl(var(--glow) / 0.55);
+  }
+
+  /* --- timeline rail ---------------------------------------------------- */
+  .sc-rail { display: none; }
+
+  @media (min-width: 1280px) {
+    .sc-rail {
+      --rail-h: 38vh;
+      display: block;
+      position: fixed;
+      right: 1.5rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 40;
+    }
+    .sc-rail-axis {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, hsl(var(--glow) / 0.22) 10%, hsl(var(--glow) / 0.22) 90%, transparent);
+    }
+    .sc-rail-head {
+      position: absolute;
+      left: -3px;
+      top: calc(var(--stage-p, 0) * var(--rail-h));
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: hsl(var(--primary));
+      box-shadow: 0 0 14px hsl(var(--glow) / 0.9);
+    }
+    .sc-rail-tick {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding-left: 1.1rem;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+    .sc-rail-dot {
+      position: absolute;
+      left: -2px;
+      width: 5px;
+      height: 5px;
+      border-radius: 999px;
+      background: hsl(var(--glow) / 0.28);
+      transition: background 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
+    }
+    .sc-rail-tick[data-state="past"] .sc-rail-dot { background: hsl(var(--accent) / 0.75); }
+    .sc-rail-tick[data-state="on"] .sc-rail-dot {
+      background: hsl(var(--primary));
+      box-shadow: 0 0 10px hsl(var(--glow) / 0.85);
+      transform: scale(1.25);
+    }
+    .sc-rail-frame {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: hsl(var(--muted-foreground) / 0.75);
+      transition: color 0.4s ease;
+    }
+    .sc-rail-phase {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: hsl(var(--muted-foreground) / 0.7);
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sc-rail:hover .sc-rail-phase,
+    .sc-rail-tick:focus-visible .sc-rail-phase,
+    .sc-rail-tick[data-state="on"] .sc-rail-phase { opacity: 1; transform: none; }
+    .sc-rail-tick[data-state="on"] .sc-rail-frame,
+    .sc-rail-tick:hover .sc-rail-frame { color: hsl(var(--foreground)); }
+    .sc-rail-tick:focus-visible { outline: 1px solid hsl(var(--ring) / 0.7); outline-offset: 4px; }
+  }
+
+  /* --- attestation ledger, the signature interaction --------------------- */
+  .sc-ledger { display: none; }
+
+  @media (min-width: 1280px) {
+    .sc-ledger {
+      display: block;
+      position: fixed;
+      left: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 45;
+      width: min(430px, 32vw);
+      border: 1px solid hsl(var(--glow) / 0.14);
+      border-left: 2px solid hsl(var(--primary) / 0.55);
+      border-radius: calc(var(--radius) - 4px);
+      background: hsl(var(--surface-elevated) / 0.82);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 50px -18px hsl(var(--shadow-soft) / 0.85);
+      overflow: hidden;
+    }
+    .sc-ledger[data-sealed] { border-left-color: hsl(var(--accent) / 0.75); }
+
+    .sc-ledger-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      color: hsl(var(--foreground) / 0.9);
+      background: none;
+      border: 0;
+      cursor: pointer;
+      text-align: left;
+    }
+    .sc-ledger-bar:hover { background: hsl(var(--glow) / 0.05); }
+    .sc-ledger-bar:focus-visible { outline: 1px solid hsl(var(--ring) / 0.7); outline-offset: -2px; }
+    .sc-ledger-chevron { transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+    .sc-ledger[data-collapsed] .sc-ledger-chevron { transform: rotate(-90deg); }
+
+    .sc-ledger-body {
+      max-height: 26vh;
+      overflow: hidden auto;
+      border-top: 1px solid hsl(var(--glow) / 0.1);
+      padding: 0.35rem 0 0.5rem;
+      transition:
+        max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.35s ease,
+        padding 0.5s ease;
+    }
+    .sc-ledger[data-collapsed] .sc-ledger-body {
+      max-height: 0;
+      opacity: 0;
+      padding: 0;
+      border-top-color: transparent;
+    }
+
+    .sc-ledger-line {
+      display: flex;
+      align-items: baseline;
+      gap: 0.55rem;
+      width: 100%;
+      padding: 0.2rem 0.75rem;
+      background: none;
+      border: 0;
+      cursor: pointer;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size: 10.5px;
+      line-height: 1.55;
+      white-space: nowrap;
+      animation: ledgerCommit 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .sc-ledger-line:hover { background: hsl(var(--glow) / 0.06); }
+    .sc-ledger-line:focus-visible { outline: 1px solid hsl(var(--ring) / 0.7); outline-offset: -2px; }
+    .sc-ledger-time { color: hsl(var(--muted-foreground) / 0.65); }
+    .sc-ledger-ctl { color: hsl(var(--primary) / 0.9); letter-spacing: 0.04em; }
+    .sc-ledger-body-text {
+      flex: 1 1 auto;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: hsl(var(--foreground) / 0.72);
+    }
+    .sc-ledger-hash { margin-left: auto; color: hsl(var(--accent) / 0.85); }
+    .sc-ledger-empty { padding: 0.35rem 0.75rem; font-size: 10.5px; color: hsl(var(--muted-foreground) / 0.55); }
+    .sc-ledger-seal {
+      margin: 0.4rem 0.75rem 0;
+      padding-top: 0.45rem;
+      border-top: 1px dashed hsl(var(--accent) / 0.3);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: hsl(var(--accent) / 0.9);
+    }
+  }
+
+  @keyframes ledgerCommit {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .sc-ledger-line { animation: none !important; }
+  .sc-readout, .sc-hub { transition: none !important; }
+  .sc-readout:hover, .sc-hub:hover { transform: none !important; }
+}
