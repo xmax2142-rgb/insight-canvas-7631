@@ -11,19 +11,28 @@ import { useEnteredOnce } from "./ScrollStage";
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Counts to `value` once, the first time it scrolls into view. */
+/**
+ * Counts to `value` once, the first time it scrolls into view.
+ *
+ * `immediate` opts out of that gate: the command deck is read at a glance
+ * before any scrolling, and a readout sitting a few pixels below the observer's
+ * margin must never be caught displaying a stale zero.
+ */
 export function CountUp({
   value,
   suffix = "",
   duration = 1100,
+  immediate = false,
   className = "",
 }: {
   value: number;
   suffix?: string;
   duration?: number;
+  immediate?: boolean;
   className?: string;
 }) {
-  const { ref, entered } = useEnteredOnce<HTMLSpanElement>();
+  const { ref, entered: scrolledIn } = useEnteredOnce<HTMLSpanElement>();
+  const entered = immediate || scrolledIn;
   const [display, setDisplay] = useState(0);
   const startedRef = useRef(false);
 
@@ -159,8 +168,22 @@ export function ScrubBar({
   );
 }
 
-/** The posture ring — compliance score drawn as the scroll advances. */
-export function PostureRing({ score, size = 260 }: { score: number; size?: number }) {
+/**
+ * The posture ring — compliance score drawn as the scroll advances.
+ *
+ * `live` marks the command deck's ring: it draws its arc once on mount and
+ * carries an ambient radar sweep, because that ring is on screen before any
+ * scrolling has happened and has no playhead to be scrubbed by.
+ */
+export function PostureRing({
+  score,
+  size = 260,
+  live = false,
+}: {
+  score: number;
+  size?: number;
+  live?: boolean;
+}) {
   const stroke = 2;
   const radius = size / 2 - 18;
   const circumference = 2 * Math.PI * radius;
@@ -169,8 +192,28 @@ export function PostureRing({ score, size = 260 }: { score: number; size?: numbe
     "--t": Math.max(0, Math.min(1, score / 100)),
   } as CSSProperties;
 
+  // Two frames of headroom so the browser has a 0% state to transition away from.
+  const [drawn, setDrawn] = useState(!live);
+  useEffect(() => {
+    if (!live) return;
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => setDrawn(true));
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, [live]);
+
   return (
-    <div className="sc-ring relative" style={{ width: size, height: size }}>
+    <div
+      className="sc-ring relative"
+      data-live={live ? "" : undefined}
+      data-drawn={drawn ? "" : undefined}
+      style={{ width: size, height: size }}
+    >
+      {live && <span className="sc-ring-sweep" aria-hidden />}
       <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden className="-rotate-90">
         <circle
           cx={size / 2}
@@ -202,8 +245,11 @@ export function PostureRing({ score, size = 260 }: { score: number; size?: numbe
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
-        <span className="font-serif text-6xl font-bold leading-none tracking-tight">
-          <CountUp value={score} suffix="%" />
+        <span
+          className="font-serif font-bold leading-none tracking-tight"
+          style={{ fontSize: Math.round(size * 0.235) }}
+        >
+          <CountUp value={score} suffix="%" immediate={live} />
         </span>
         <span className="sc-mono text-[10px] uppercase tracking-[0.28em] text-muted-foreground">
           Asset pass rate

@@ -18,21 +18,18 @@ import {
   CheckCircle,
   ChevronDown,
 } from "lucide-react";
-import { useViolations } from "@/hooks/useViolations";
-import { mockRemediationItems } from "@/lib/mockData";
-import { mockEvents } from "@/data/mockEvents";
+import { useCommandMetrics } from "@/hooks/useCommandMetrics";
 import { useAppStore } from "@/stores/appStore";
-import { rollupAssets } from "@/types/compliance";
-import { isAfter, startOfToday, isSameDay, startOfDay } from "date-fns";
+import { isSameDay, startOfDay } from "date-fns";
 
 import { ScrollStage, Scene } from "@/components/scroll/ScrollStage";
 import { TimelineRail } from "@/components/scroll/TimelineRail";
 import { AttestationLedger } from "@/components/scroll/AttestationLedger";
+import { CommandDeck } from "@/components/scroll/CommandDeck";
 import {
   CountUp,
   FrameSlate,
   Measure,
-  PostureRing,
   Readout,
   ScrubBar,
 } from "@/components/scroll/Instruments";
@@ -44,15 +41,15 @@ const hubs = [
     href: "/violations",
     icon: ShieldAlert,
     tone: "hsl(var(--destructive))",
-    iconColor: "text-red-500",
+    iconColor: "text-red-600 dark:text-red-500",
   },
   {
     title: "Remediation Hub",
     description: "Monitor remediation progress from assessments and ensure timely resolution of findings.",
     href: "/remediation",
     icon: Wrench,
-    tone: "hsl(38 92% 58%)",
-    iconColor: "text-amber-500",
+    tone: "hsl(var(--tone-warn))",
+    iconColor: "text-amber-600 dark:text-amber-500",
   },
   {
     title: "Event Horizon Hub",
@@ -60,15 +57,15 @@ const hubs = [
     href: "/events",
     icon: Radar,
     tone: "hsl(var(--primary))",
-    iconColor: "text-cyan-500",
+    iconColor: "text-cyan-700 dark:text-cyan-500",
   },
   {
     title: "Compliance Hub",
     description: "Inventory of systems in your environment with this month's asset pass rate per category.",
     href: "/compliance",
     icon: ShieldCheck,
-    tone: "hsl(158 62% 50%)",
-    iconColor: "text-emerald-500",
+    tone: "hsl(var(--tone-good))",
+    iconColor: "text-emerald-600 dark:text-emerald-500",
   },
 ];
 
@@ -86,52 +83,40 @@ const ScrubLine = ({ text, className = "" }: { text: string; className?: string 
 
 const SECTION = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8";
 const FRAME = "flex min-h-screen items-center py-24 lg:py-28";
+/**
+ * Frame 00 carries the whole deck. Its height discounts the sticky header, which
+ * sits in the flow above it; the deck itself is allowed to run past the fold —
+ * the posture card and the four exposure cards land first, and the scroll cue
+ * carries the rest rather than everything being squeezed to fit.
+ */
+const DECK_FRAME =
+  "flex min-h-[calc(100vh-4.5rem)] items-center py-10 lg:min-h-[calc(100vh-6rem)] lg:py-14";
 /** Reveal-delay classes kept as literals so Tailwind never tree-shakes them. */
 const DELAYS = ["sc-d2", "sc-d3", "sc-d4", "sc-d5"];
 
 const Index = () => {
   const [date, setDate] = useState<Date | undefined>(new Date());
   const navigate = useNavigate();
-  const { violations, openCount: openViolations, totalCount: totalViolations } = useViolations();
 
-  const openRemediations = mockRemediationItems.filter(i => i.status === "open" || i.status === "in_progress").length;
-  const closedRemediations = mockRemediationItems.filter(i => i.status === "closed").length;
-  const totalRemediations = mockRemediationItems.length;
-  const criticalFindings = mockRemediationItems.filter(i => i.priority === "critical" && i.status !== "closed").length;
-  const upcomingEvents = mockEvents.filter(ev => isAfter(ev.startDate, startOfToday()) && ev.status !== "completed").length;
-
-  const complianceSystems = useAppStore(s => s.complianceSystems);
-
-  /** One rollup pass: the headline score plus the per-system detail it is made of. */
-  const compliance = useMemo(() => {
-    const perSystem = complianceSystems.map((s) => {
-      const r = rollupAssets(s);
-      return {
-        id: s.id,
-        name: s.name,
-        environment: s.environment,
-        lastAssessmentDate: s.lastAssessmentDate,
-        passed: r.passed,
-        total: r.total,
-        rate: r.total > 0 ? Math.round((r.passed / r.total) * 100) : 0,
-      };
-    });
-    const totals = perSystem.reduce(
-      (acc, s) => ({ passed: acc.passed + s.passed, total: acc.total + s.total }),
-      { passed: 0, total: 0 },
-    );
-    return {
-      perSystem,
-      passed: totals.passed,
-      total: totals.total,
-      score: totals.total > 0 ? Math.round((totals.passed / totals.total) * 100) : 0,
-      lastAssessed: perSystem.reduce((latest, s) => (s.lastAssessmentDate > latest ? s.lastAssessmentDate : latest), ""),
-    };
-  }, [complianceSystems]);
-
+  /**
+   * One rollup for the whole page: the command deck in frame 00 and the
+   * narrative frames below it read the same numbers, so they cannot drift.
+   */
+  const metrics = useCommandMetrics();
+  const { compliance } = metrics;
   const complianceScore = compliance.score;
+  const { total: totalViolations, open: openViolations, closed: closedViolations } = metrics.violations;
+  const {
+    total: totalRemediations,
+    open: openRemediations,
+    closed: closedRemediations,
+    critical: criticalFindings,
+    progress: remediationProgress,
+  } = metrics.remediation;
+  const { upcoming: upcomingEvents, total: trackedEvents } = metrics.events;
 
-  const eventDates = useMemo(() => mockEvents.map(ev => startOfDay(ev.startDate)), []);
+  const events = useAppStore(s => s.events);
+  const eventDates = useMemo(() => events.map(ev => startOfDay(ev.startDate)), [events]);
   const eventDateModifiers = useMemo(() => ({
     hasEvent: (day: Date) => eventDates.some(d => isSameDay(d, day)),
   }), [eventDates]);
@@ -142,11 +127,6 @@ const Index = () => {
       navigate("/events");
     }
   };
-
-  const closedViolations = Math.max(0, totalViolations - openViolations);
-  const remediationProgress = totalRemediations > 0
-    ? Math.round((closedRemediations / totalRemediations) * 100)
-    : 0;
 
   return (
     <div className="min-h-screen animate-fade-in">
@@ -166,64 +146,25 @@ const Index = () => {
               control: "CTL-POSTURE-00",
               readings: [
                 { k: "SCORE", v: `${complianceScore}%` },
-                { k: "SYSTEMS", v: compliance.perSystem.length },
-                { k: "ASSETS", v: compliance.total },
+                { k: "VIO", v: openViolations },
+                { k: "REM", v: openRemediations },
+                { k: "CRIT", v: criticalFindings },
+                { k: "EVT", v: upcomingEvents },
               ],
             }}
-            className={FRAME}
+            className={DECK_FRAME}
           >
             <div className={SECTION}>
-              <FrameSlate frame="00" phase="Intake" note="SESSION OPEN" />
+              <FrameSlate frame="00" phase="Intake" note="COMMAND DECK" />
 
-              <div className="mt-10 grid items-center gap-14 lg:mt-14 lg:grid-cols-[1.15fr_auto] lg:gap-20">
-                <div>
-                  <p className="sc-reveal sc-d1 sc-mono text-[11px] uppercase tracking-[0.34em] text-accent">
-                    GRC Command Center
-                  </p>
-                  <h1 className="sc-reveal sc-d2 mt-5 font-serif text-[2.75rem] font-bold leading-[1.04] tracking-tight sm:text-6xl lg:text-[4.25rem]">
-                    Posture,
-                    <span className="block text-primary text-glow">on the record.</span>
-                  </h1>
-                  <p className="sc-reveal sc-d3 mt-7 max-w-xl text-lg leading-relaxed text-foreground/85">
-                    Monitor violations, track remediation, and manage compliance activities.
-                  </p>
-                  <Measure className="sc-reveal sc-d4 mt-4">
-                    <p className="text-base leading-relaxed text-muted-foreground">
-                      Your centralized dashboard for governance, risk, and compliance oversight. Stay ahead of
-                      threats, maintain audit readiness, and ensure organizational security posture.
-                    </p>
-                  </Measure>
+              {/* The whole record at a glance — every hub's numbers on one screen. */}
+              <CommandDeck metrics={metrics} />
 
-                  <div className="sc-reveal sc-d5 mt-10 flex items-center gap-3 text-muted-foreground">
-                    <ChevronDown className="h-4 w-4 animate-pulse text-primary" strokeWidth={2} aria-hidden />
-                    <span className="sc-mono text-[10px] uppercase tracking-[0.26em]">
-                      Scroll — the wheel advances the assessment timeline
-                    </span>
-                  </div>
-                </div>
-
-                <div className="sc-reveal sc-d3 flex flex-col items-center gap-6">
-                  <PostureRing score={complianceScore} />
-                  <dl className="sc-mono grid grid-cols-3 gap-x-6 gap-y-1 text-center text-[10px] uppercase tracking-[0.18em]">
-                    <div>
-                      <dt className="text-muted-foreground/70">Systems</dt>
-                      <dd className="mt-1 text-sm tracking-normal text-foreground">{compliance.perSystem.length}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-muted-foreground/70">Assets</dt>
-                      <dd className="mt-1 text-sm tracking-normal text-foreground">{compliance.total}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-muted-foreground/70">Passing</dt>
-                      <dd className="mt-1 text-sm tracking-normal text-foreground">{compliance.passed}</dd>
-                    </div>
-                  </dl>
-                  {compliance.lastAssessed && (
-                    <p className="sc-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground/70">
-                      Last assessment · {compliance.lastAssessed}
-                    </p>
-                  )}
-                </div>
+              <div className="sc-reveal sc-d5 mt-5 flex items-center gap-3 text-muted-foreground">
+                <ChevronDown className="h-4 w-4 animate-pulse text-primary" strokeWidth={2} aria-hidden />
+                <span className="sc-mono text-[10px] uppercase tracking-[0.26em]">
+                  Scroll — the wheel advances the assessment timeline
+                </span>
               </div>
             </div>
           </Scene>
@@ -300,7 +241,7 @@ const Index = () => {
                     <p className="sc-mono mt-6 text-[10px] uppercase tracking-[0.2em] text-muted-foreground/70">
                       {totalViolations === 0
                         ? "No cases on record — register the first in the Violations Hub"
-                        : `${violations.length} cases tracked · ${openViolations} awaiting decision`}
+                        : `${totalViolations} cases tracked · ${openViolations} awaiting decision`}
                     </p>
                   </div>
                 </div>
@@ -471,9 +412,9 @@ const Index = () => {
                               style={{
                                 color:
                                   system.rate >= 90
-                                    ? "hsl(158 62% 50%)"
+                                    ? "hsl(var(--tone-good))"
                                     : system.rate >= 70
-                                      ? "hsl(38 92% 58%)"
+                                      ? "hsl(var(--tone-warn))"
                                       : "hsl(var(--destructive))",
                               }}
                             >
@@ -511,7 +452,7 @@ const Index = () => {
               control: "CTL-EVT-04",
               readings: [
                 { k: "UPCOMING", v: upcomingEvents },
-                { k: "TRACKED", v: mockEvents.length },
+                { k: "TRACKED", v: trackedEvents },
               ],
             }}
             className={FRAME}
