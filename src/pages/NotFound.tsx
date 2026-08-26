@@ -1,4 +1,6 @@
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { Home } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useEffect } from "react";
 
 const NotFound = () => {
@@ -14,9 +16,11 @@ const NotFound = () => {
       <div className="relative text-center animate-slide-up">
         <h1 className="mb-4 text-6xl font-bold font-serif text-glow text-primary">404</h1>
         <p className="mb-4 text-xl text-muted-foreground">Oops! Page not found</p>
-        <a href="/" className="text-primary underline hover:text-primary/80 transition-colors">
-          Return to Home
-        </a>
+        <Button asChild size="lg" className="gap-2 rounded-full">
+          <Link to="/">
+            <Home className="h-4 w-4" /> Return to Home
+          </Link>
+        </Button>
       </div>
     </div>
   );

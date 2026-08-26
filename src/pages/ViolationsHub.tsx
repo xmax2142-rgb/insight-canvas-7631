@@ -85,9 +85,9 @@ const ViolationsHub = () => {
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <Link to="/" aria-label="Back to home" title="Back to home" className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
               <ShieldAlert className="h-5 w-5" />
-            </div>
+            </Link>
             <div>
               <h1 className="text-lg font-extrabold tracking-tight text-foreground">
                 Cybersecurity <span className="text-primary">Violations</span>

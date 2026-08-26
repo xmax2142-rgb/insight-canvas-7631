@@ -28,12 +28,12 @@ const RemediationLogin = () => {
       {/* Left branded panel */}
       <div className="hidden lg:flex lg:w-1/2 bg-card border-r border-border relative overflow-hidden flex-col justify-between p-12 text-foreground">
         <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-2">
+          <Link to="/" aria-label="Back to home" title="Back to home" className="flex items-center gap-3 mb-2 w-fit transition-opacity hover:opacity-80">
             <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
               <Shield className="h-6 w-6 text-primary-foreground" />
             </div>
             <span className="text-2xl font-bold tracking-tight font-serif">RAP System</span>
-          </div>
+          </Link>
           <p className="text-muted-foreground text-sm">Remediation Action Plan</p>
         </div>
 
