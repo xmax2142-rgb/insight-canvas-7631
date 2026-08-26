@@ -27,7 +27,7 @@ export function IconSidebar({ activeSection = "calendar", onSectionChange }: Ico
     <TooltipProvider delayDuration={100}>
       <div className="flex flex-col h-full w-16 bg-card/30 border-r border-border/20 py-4 items-center">
         <div className="flex items-center justify-center mb-6">
-          <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center"><Shield className="h-5 w-5 text-primary-foreground" /></div>
+          <Link to="/" aria-label="Back to home" title="Back to home" className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"><Shield className="h-5 w-5 text-primary-foreground" /></Link>
         </div>
         <nav className="flex-1 flex flex-col items-center justify-center">
           <div className="flex flex-col items-center gap-3 bg-secondary/40 rounded-2xl p-2">

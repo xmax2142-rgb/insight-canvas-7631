@@ -56,9 +56,9 @@ const RemediationDashboard = () => {
       <header className="border-b bg-card shadow-sm">
         <div className="container mx-auto px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center">
+            <Link to="/" aria-label="Back to home" title="Back to home" className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
               <Shield className="h-5 w-5 text-primary-foreground" />
-            </div>
+            </Link>
             <div>
               <h1 className="text-lg font-semibold tracking-tight">RAP System</h1>
               <p className="text-xs text-muted-foreground">Proponent Dashboard</p>

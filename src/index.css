@@ -8,55 +8,66 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    /* Palette: CyberGRC — deep navy operations-center backdrop, cyan signal glow, gold governance accent */
-    --background: 217 50% 7%;
-    --foreground: 210 30% 97%;
+    /* Palette: CyberGRC daylight — softened paper base, deep navy ink, cyan signal, gold governance accent */
+    --background: 212 30% 91%;
+    --foreground: 217 45% 13%;
 
-    --card: 217 42% 11%;
-    --card-foreground: 210 30% 97%;
+    --card: 210 36% 96%;
+    --card-foreground: 217 45% 13%;
 
-    --popover: 217 48% 9%;
-    --popover-foreground: 210 30% 97%;
+    --popover: 210 36% 96%;
+    --popover-foreground: 217 45% 13%;
 
-    --primary: 189 92% 54%;
-    --primary-foreground: 217 50% 8%;
+    --primary: 191 90% 26%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 217 35% 16%;
-    --secondary-foreground: 210 25% 95%;
+    --secondary: 212 26% 86%;
+    --secondary-foreground: 217 40% 20%;
 
-    --muted: 217 32% 14%;
-    --muted-foreground: 215 18% 64%;
+    --muted: 212 24% 88%;
+    --muted-foreground: 215 20% 38%;
 
-    --accent: 38 88% 58%;
-    --accent-foreground: 217 50% 10%;
+    --accent: 35 92% 30%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 75% 58%;
+    --destructive: 0 72% 44%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 217 30% 20%;
-    --input: 217 30% 20%;
-    --ring: 189 92% 54%;
+    --border: 214 20% 79%;
+    --input: 214 20% 79%;
+    --ring: 191 90% 32%;
 
     --radius: 0.85rem;
 
+    /* Motion curves — the built-in CSS easings are too weak for UI work. */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
     /* Polish design tokens */
-    --cream: 217 35% 17%;
-    --cream-foreground: 210 30% 97%;
-    --surface-elevated: 217 42% 12%;
-    --shadow-soft: 220 60% 3%;
-    --glow: 189 92% 54%;
+    --cream: 210 30% 89%;
+    --cream-foreground: 217 45% 15%;
+    --surface-elevated: 210 36% 96%;
+    --shadow-soft: 215 30% 42%;
+    --glow: 191 75% 30%;
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
+    /* Wallpaper layer — muted daylight wash */
+    --wallpaper-tint: 205 42% 82%;
+    --orb-1: 191 60% 52%;
+    --orb-2: 38 75% 55%;
+
     /* Calendar category tokens */
-    --category-meetings: 217 70% 58%;
-    --category-audits: 265 45% 62%;
-    --category-compliance: 168 60% 45%;
-    --category-training: 38 80% 55%;
+    --category-meetings: 217 72% 42%;
+    --category-audits: 265 48% 45%;
+    --category-compliance: 168 68% 26%;
+    --category-training: 35 90% 31%;
 
     /* Calendar status tokens */
-    --status-completed: 158 55% 48%;
-    --status-overdue: 0 75% 58%;
-    --priority-high: 25 85% 55%;
+    --status-completed: 158 66% 28%;
+    --status-overdue: 0 72% 44%;
+    --priority-high: 22 88% 38%;
+    --tone-warn: 35 92% 30%;
+    --tone-good: 158 66% 28%;
   }
 
   .dark {
@@ -96,6 +107,11 @@ All colors MUST be HSL.
     --shadow-soft: 222 70% 2%;
     --glow: 189 100% 60%;
 
+    /* Wallpaper layer — night-ops */
+    --wallpaper-tint: 217 45% 12%;
+    --orb-1: 189 100% 60%;
+    --orb-2: 40 92% 62%;
+
     /* Dark calendar category tokens */
     --category-meetings: 217 78% 64%;
     --category-audits: 265 55% 68%;
@@ -105,6 +121,8 @@ All colors MUST be HSL.
     --status-completed: 158 60% 52%;
     --status-overdue: 0 70% 55%;
     --priority-high: 25 88% 58%;
+    --tone-warn: 38 92% 58%;
+    --tone-good: 158 62% 50%;
   }
 
 }
@@ -161,10 +179,18 @@ All colors MUST be HSL.
   }
 
   .text-glow {
+    text-shadow: none;
+  }
+
+  .dark .text-glow {
     text-shadow: 0 0 24px hsl(var(--glow) / 0.5);
   }
 
   .glow-ring {
+    box-shadow: 0 0 0 1px hsl(var(--glow) / 0.28), 0 0 18px hsl(var(--glow) / 0.1);
+  }
+
+  .dark .glow-ring {
     box-shadow: 0 0 0 1px hsl(var(--glow) / 0.3), 0 0 40px hsl(var(--glow) / 0.25);
   }
 
@@ -390,11 +416,11 @@ All colors MUST be HSL.
   }
 
   /* --- tones ------------------------------------------------------------ */
-  :where(.sc-readout, .sc-scrub, .sc-tone)[data-tone="primary"] { --tone-c: hsl(var(--primary)); }
-  :where(.sc-readout, .sc-scrub, .sc-tone)[data-tone="accent"]  { --tone-c: hsl(var(--accent)); }
-  :where(.sc-readout, .sc-scrub, .sc-tone)[data-tone="danger"]  { --tone-c: hsl(var(--destructive)); }
-  :where(.sc-readout, .sc-scrub, .sc-tone)[data-tone="warn"]    { --tone-c: hsl(38 92% 58%); }
-  :where(.sc-readout, .sc-scrub, .sc-tone)[data-tone="good"]    { --tone-c: hsl(158 62% 50%); }
+  :where(.sc-readout, .sc-scrub, .sc-tone, .sc-bar, .sc-flag, .sc-card-btn, .sc-row, .sc-dot)[data-tone="primary"] { --tone-c: hsl(var(--primary)); }
+  :where(.sc-readout, .sc-scrub, .sc-tone, .sc-bar, .sc-flag, .sc-card-btn, .sc-row, .sc-dot)[data-tone="accent"]  { --tone-c: hsl(var(--accent)); }
+  :where(.sc-readout, .sc-scrub, .sc-tone, .sc-bar, .sc-flag, .sc-card-btn, .sc-row, .sc-dot)[data-tone="danger"]  { --tone-c: hsl(var(--destructive)); }
+  :where(.sc-readout, .sc-scrub, .sc-tone, .sc-bar, .sc-flag, .sc-card-btn, .sc-row, .sc-dot)[data-tone="warn"]    { --tone-c: hsl(var(--tone-warn)); }
+  :where(.sc-readout, .sc-scrub, .sc-tone, .sc-bar, .sc-flag, .sc-card-btn, .sc-row, .sc-dot)[data-tone="good"]    { --tone-c: hsl(var(--tone-good)); }
 
   /* --- frames ----------------------------------------------------------- */
   .sc-scene {
@@ -427,6 +453,8 @@ All colors MUST be HSL.
   [data-seen] .sc-d4 { transition-delay: 0.28s; }
   [data-seen] .sc-d5 { transition-delay: 0.35s; }
   [data-seen] .sc-d6 { transition-delay: 0.42s; }
+  /* Open-ended cascade for grids — 45ms between items keeps it brisk. */
+  [data-seen] .sc-stagger { transition-delay: calc(var(--i, 0) * 45ms + 90ms); }
 
   /* --- readouts --------------------------------------------------------- */
   .sc-readout {
@@ -441,15 +469,19 @@ All colors MUST be HSL.
     background: linear-gradient(180deg, hsl(var(--card) / 0.5), hsl(var(--card) / 0.12));
     backdrop-filter: blur(8px);
     transition:
-      background 0.55s ease,
-      border-color 0.55s ease,
-      transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      background 220ms var(--ease-out),
+      border-color 220ms var(--ease-out),
+      transform 160ms var(--ease-out);
   }
-  .sc-readout:hover {
-    transform: translateY(-3px);
-    border-top-color: var(--tone-c, hsl(var(--primary)));
-    background: linear-gradient(180deg, hsl(var(--card) / 0.78), hsl(var(--card) / 0.24));
+  /* Hover is for pointers — a touch tap must not leave a card stuck lifted. */
+  @media (hover: hover) and (pointer: fine) {
+    .sc-readout:hover {
+      transform: translateY(-3px);
+      border-top-color: var(--tone-c, hsl(var(--primary)));
+      background: linear-gradient(180deg, hsl(var(--card) / 0.78), hsl(var(--card) / 0.24));
+    }
   }
+  .sc-readout:active { transform: scale(0.985); }
   .sc-readout:focus-visible {
     outline: 1px solid hsl(var(--ring) / 0.8);
     outline-offset: 3px;
@@ -488,8 +520,38 @@ All colors MUST be HSL.
   /* --- posture ring ----------------------------------------------------- */
   .sc-ring-arc {
     stroke-dasharray: var(--c);
-    stroke-dashoffset: calc(var(--c) * (1 - clamp(0, var(--sp) * 1.2, 1) * var(--t, 0)));
+    stroke-dashoffset: calc(var(--c) * (1 - clamp(0, var(--sp) * 1.2, 1) * var(--t, 0) * var(--draw, 1)));
     filter: drop-shadow(0 0 10px hsl(var(--glow) / 0.55));
+  }
+  /*
+   * The live ring (the command deck's) draws itself once on mount. Frame 00 sits
+   * at the top of the page, so its playhead is pinned at 1 and never re-scrubs —
+   * transitioning the offset here can't fight the scroll loop.
+   */
+  .sc-ring[data-live] .sc-ring-arc {
+    --draw: 0;
+    transition: stroke-dashoffset 1150ms var(--ease-out) 160ms;
+  }
+  .sc-ring[data-live][data-drawn] .sc-ring-arc { --draw: 1; }
+
+  /* Ambient radar sweep behind the ring — decoration, so it yields to reduced motion. */
+  .sc-ring-sweep {
+    position: absolute;
+    inset: 6px;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: conic-gradient(
+      from 0deg,
+      hsl(var(--primary) / 0) 0deg,
+      hsl(var(--primary) / 0.18) 32deg,
+      hsl(var(--primary) / 0) 72deg
+    );
+    -webkit-mask-image: radial-gradient(circle, transparent 56%, #000 62%, #000 93%, transparent 97%);
+    mask-image: radial-gradient(circle, transparent 56%, #000 62%, #000 93%, transparent 97%);
+    animation: sc-sweep 7.5s linear infinite;
+  }
+  @keyframes sc-sweep {
+    to { transform: rotate(360deg); }
   }
 
   /* --- typographic reveal, used by the mandate frame -------------------- */
@@ -519,8 +581,8 @@ All colors MUST be HSL.
     backdrop-filter: blur(8px);
     text-decoration: none;
     transition:
-      background 0.55s ease,
-      transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      background 220ms var(--ease-out),
+      transform 160ms var(--ease-out);
   }
   .sc-hub::before {
     content: "";
@@ -528,17 +590,171 @@ All colors MUST be HSL.
     left: 0;
     top: -1px;
     height: 1px;
-    width: 0;
+    width: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
     background: var(--tone-c, hsl(var(--primary)));
     box-shadow: 0 0 14px -2px var(--tone-c, hsl(var(--primary)));
-    transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 320ms var(--ease-out);
   }
-  .sc-hub:hover {
-    transform: translateY(-3px);
-    background: linear-gradient(180deg, hsl(var(--card) / 0.82), hsl(var(--card) / 0.46));
+  @media (hover: hover) and (pointer: fine) {
+    .sc-hub:hover {
+      transform: translateY(-3px);
+      background: linear-gradient(180deg, hsl(var(--card) / 0.82), hsl(var(--card) / 0.46));
+    }
+    .sc-hub:hover::before { transform: scaleX(1); }
   }
-  .sc-hub:hover::before { width: 100%; }
+  .sc-hub:active { transform: scale(0.99); }
   .sc-hub:focus-visible { outline: 1px solid hsl(var(--ring) / 0.8); outline-offset: 3px; }
+
+  /* ==========================================================================
+     Command deck — frame 00's bento cluster.
+     Cards with real gaps, not a fused lattice: separation comes from space,
+     so nothing has to be squeezed to earn its place.
+     ========================================================================== */
+  .sc-card {
+    position: relative;
+    border: 1px solid hsl(var(--glow) / 0.14);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, hsl(var(--card) / 0.66), hsl(var(--card) / 0.3));
+    backdrop-filter: blur(10px);
+    box-shadow: 0 1px 3px hsl(var(--shadow-soft) / 0.08);
+  }
+
+  /* A card that navigates: lifts under a pointer, answers a press instantly. */
+  .sc-card-btn {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    text-align: left;
+    transition:
+      border-color 200ms var(--ease-out),
+      background 200ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sc-card-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--tone-c, hsl(var(--primary)));
+      background: linear-gradient(180deg, hsl(var(--card) / 0.92), hsl(var(--card) / 0.52));
+    }
+    .sc-card-btn:hover .sc-go { opacity: 1; transform: translate(1px, -1px); }
+  }
+  .sc-card-btn:active { transform: scale(0.985); }
+  .sc-card-btn:focus-visible { outline: 1px solid hsl(var(--ring) / 0.85); outline-offset: 2px; }
+
+  .sc-go {
+    opacity: 0;
+    transition:
+      opacity 160ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+
+  /* Tone key. A filled dot reads at any size — a 2px hairline does not. */
+  .sc-dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 9999px;
+    background: var(--tone-c, hsl(var(--primary)));
+    box-shadow: 0 0 10px -1px var(--tone-c, hsl(var(--primary)));
+  }
+
+  .sc-stat-icon { color: var(--tone-c, hsl(var(--primary))); opacity: 0.7; }
+
+  /* Card and section labels — 11px at 0.16em, not micro-type at 0.24em. */
+  .sc-label {
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
+  }
+
+  /* --- list rows inside the wide cards ------------------------------------ */
+  .sc-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.62rem 0.55rem;
+    text-align: left;
+    border-radius: calc(var(--radius) - 0.5rem);
+    transition:
+      background 180ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+  .sc-row-go {
+    opacity: 0.4;
+    transition:
+      opacity 160ms var(--ease-out),
+      transform 160ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .sc-row:hover { background: hsl(var(--glow) / 0.07); }
+    .sc-row:hover .sc-row-go { opacity: 1; transform: translateX(2px); }
+  }
+  .sc-row:active { transform: scale(0.99); }
+  .sc-row:focus-visible { outline: 1px solid hsl(var(--ring) / 0.85); outline-offset: -1px; }
+
+  /* --- deck bar — fills once on mount, by transform, never by width ------- */
+  .sc-bar {
+    display: block;
+    position: relative;
+    height: 3px;
+    width: 100%;
+    border-radius: 3px;
+    background: hsl(var(--glow) / 0.1);
+    overflow: hidden;
+  }
+  .sc-bar > i {
+    display: block;
+    height: 100%;
+    width: 100%;
+    border-radius: 3px;
+    background: var(--tone-c, hsl(var(--primary)));
+    box-shadow: 0 0 12px -1px var(--tone-c, hsl(var(--primary)));
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 820ms var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 45ms + 200ms);
+  }
+  [data-ready] .sc-bar > i { transform: scaleX(var(--w, 0)); }
+
+  /* --- posture flag ------------------------------------------------------ */
+  .sc-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.75rem 0.3rem 0.65rem;
+    border: 1px solid var(--tone-c, hsl(var(--primary)));
+    border-radius: 9999px;
+    color: var(--tone-c, hsl(var(--primary)));
+    background: hsl(var(--card) / 0.45);
+    backdrop-filter: blur(6px);
+  }
+  .sc-flag > i {
+    position: relative;
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: currentColor;
+  }
+  /* Beacon ping — transform + opacity only, so it composites on the GPU. */
+  .sc-flag > i::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 9999px;
+    border: 1px solid currentColor;
+    animation: sc-beacon 2.6s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+  }
+  @keyframes sc-beacon {
+    0%   { transform: scale(0.55); opacity: 0.85; }
+    70%  { transform: scale(2.1); opacity: 0; }
+    100% { transform: scale(2.1); opacity: 0; }
+  }
 
   /* --- global playhead hairline ----------------------------------------- */
   .sc-topline {
@@ -740,6 +956,15 @@ All colors MUST be HSL.
 @media (prefers-reduced-motion: reduce) {
   .sc-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
   .sc-ledger-line { animation: none !important; }
-  .sc-readout, .sc-hub { transition: none !important; }
-  .sc-readout:hover, .sc-hub:hover { transform: none !important; }
+  .sc-readout, .sc-hub, .sc-card-btn, .sc-row { transition: none !important; }
+  .sc-readout:hover, .sc-hub:hover, .sc-card-btn:hover, .sc-row:hover,
+  .sc-readout:active, .sc-hub:active, .sc-card-btn:active, .sc-row:active {
+    transform: none !important;
+  }
+  /* Deck instruments keep their information, lose their entrance. */
+  .sc-bar > i { transition: none !important; transform: scaleX(var(--w, 0)) !important; }
+  .sc-go, .sc-row-go { opacity: 1 !important; transform: none !important; }
+  .sc-ring[data-live] .sc-ring-arc { transition: none !important; --draw: 1 !important; }
+  .sc-ring-sweep, .sc-flag > i::after { animation: none !important; }
+  .sc-flag > i::after { opacity: 0.35; }
 }

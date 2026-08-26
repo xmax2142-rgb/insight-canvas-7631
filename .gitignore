@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Agent skills: .agents/skills is the real install (committed with skills-lock.json).
+# .claude/skills is a symlink mirror of it with machine-absolute targets.
+.claude/skills/
