@@ -7,42 +7,63 @@ import type { ComplianceSystem, Subcategory } from "@/types/compliance";
 import { mockComplianceSystems } from "@/data/mockComplianceSystems";
 import { DEFAULT_EMAIL_SETTINGS, type EmailSettings } from "@/lib/emailTemplates";
 
-const EMAIL_SETTINGS_KEY = "grc-email-settings";
-function loadEmailSettings(): EmailSettings {
-  try {
-    if (typeof window === "undefined") return DEFAULT_EMAIL_SETTINGS;
-    const raw = localStorage.getItem(EMAIL_SETTINGS_KEY);
-    return raw ? { ...DEFAULT_EMAIL_SETTINGS, ...JSON.parse(raw) } : DEFAULT_EMAIL_SETTINGS;
-  } catch { return DEFAULT_EMAIL_SETTINGS; }
+// --- Local SQLite-backed persistence (served by the Vite dev server under /api) ---
+// Store mutations stay synchronous (set() + return value) so no consuming component
+// needs to change; each mutation additionally fires a background request to persist
+// the change, and hydrate() (called once on app mount) pulls the real state back in.
+const API_BASE = "/api";
+
+async function apiList<T>(resource: string): Promise<T[]> {
+  const res = await fetch(`${API_BASE}/${resource}`);
+  if (!res.ok) throw new Error(`GET ${resource} failed: ${res.status}`);
+  return res.json();
+}
+function apiCreate(resource: string, item: unknown) {
+  fetch(`${API_BASE}/${resource}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(item),
+  }).catch((e) => console.error(`[persist] create ${resource} failed`, e));
+}
+function apiUpdate(resource: string, id: string, item: unknown) {
+  fetch(`${API_BASE}/${resource}/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(item),
+  }).catch((e) => console.error(`[persist] update ${resource} failed`, e));
+}
+function apiDelete(resource: string, id: string) {
+  fetch(`${API_BASE}/${resource}/${id}`, { method: "DELETE" }).catch((e) =>
+    console.error(`[persist] delete ${resource} failed`, e),
+  );
+}
+async function apiGetEmailSettings(): Promise<EmailSettings> {
+  const res = await fetch(`${API_BASE}/email-settings`);
+  if (!res.ok) throw new Error(`GET email-settings failed: ${res.status}`);
+  const data = await res.json();
+  return data && Object.keys(data).length ? { ...DEFAULT_EMAIL_SETTINGS, ...data } : DEFAULT_EMAIL_SETTINGS;
 }
 function persistEmailSettings(s: EmailSettings) {
-  try { localStorage.setItem(EMAIL_SETTINGS_KEY, JSON.stringify(s)); } catch {}
+  fetch(`${API_BASE}/email-settings`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(s),
+  }).catch((e) => console.error("[persist] email settings failed", e));
+}
+
+function nextViolationNumber(v: Violation[]) {
+  return v.length === 0 ? 1 : Math.max(...v.map((x) => x.number)) + 1;
 }
 
 export interface Note { id: string; title: string; content: string; date: Date; createdAt: Date; }
 export type TaskPriority = "high" | "medium" | "low";
 export interface Task { id: string; title: string; completed: boolean; priority: TaskPriority; dueDate: Date | null; createdAt: Date; }
 
-const VIOLATIONS_STORAGE_KEY = "grc-violations";
-function loadViolations(): Violation[] {
-  try {
-    if (typeof window === "undefined") return [];
-    const raw = localStorage.getItem(VIOLATIONS_STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch { return []; }
-}
-function persistViolations(v: Violation[]) {
-  try { localStorage.setItem(VIOLATIONS_STORAGE_KEY, JSON.stringify(v)); } catch {}
-}
-function nextViolationNumber(v: Violation[]) {
-  return v.length === 0 ? 1 : Math.max(...v.map((x) => x.number)) + 1;
-}
-
-const initialNotes: Note[] = [
+export const initialNotes: Note[] = [
   { id: "n1", title: "Security Audit Findings", content: "Key findings from the Q1 security audit.", date: new Date(2026, 0, 15), createdAt: new Date(2026, 0, 15, 10, 30) },
   { id: "n2", title: "Compliance Meeting Notes", content: "Discussion about GDPR requirements.", date: new Date(2026, 0, 20), createdAt: new Date(2026, 0, 20, 14, 0) },
 ];
-const initialTasks: Task[] = [
+export const initialTasks: Task[] = [
   { id: "t1", title: "Review security audit report", completed: false, priority: "high", dueDate: new Date(2026, 0, 20), createdAt: new Date(2026, 0, 10) },
   { id: "t2", title: "Update firewall rules", completed: true, priority: "high", dueDate: new Date(2026, 0, 15), createdAt: new Date(2026, 0, 5) },
   { id: "t3", title: "Schedule compliance training", completed: false, priority: "medium", dueDate: new Date(2026, 1, 1), createdAt: new Date(2026, 0, 12) },
@@ -95,6 +116,10 @@ interface AppState {
   addSubcategory: (systemId: string, sub: Omit<Subcategory, "id">) => Subcategory | null;
   updateSubcategory: (systemId: string, subId: string, patch: Partial<Omit<Subcategory, "id">>) => Subcategory | null;
   deleteSubcategory: (systemId: string, subId: string) => boolean;
+
+  // Local SQLite hydration — call once on app mount to load real persisted data
+  hydrated: boolean;
+  hydrate: () => Promise<void>;
 }
 
 const nextRemId = (items: RemediationItem[]) => {
@@ -126,6 +151,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       attachments: input.attachments ?? [],
     };
     set({ remediationItems: [item, ...get().remediationItems] });
+    apiCreate("remediation-items", item);
     return item;
   },
   updateRemediationItem: (id, patch) => {
@@ -134,12 +160,15 @@ export const useAppStore = create<AppState>((set, get) => ({
     const updated = { ...existing, ...patch };
     if (patch.status === "closed" && !existing.closedDate) updated.closedDate = new Date().toISOString().slice(0, 10);
     set({ remediationItems: get().remediationItems.map((i) => (i.id === id ? updated : i)) });
+    apiUpdate("remediation-items", id, updated);
     return updated;
   },
   deleteRemediationItem: (id) => {
     const before = get().remediationItems.length;
     set({ remediationItems: get().remediationItems.filter((i) => i.id !== id) });
-    return get().remediationItems.length < before;
+    const deleted = get().remediationItems.length < before;
+    if (deleted) apiDelete("remediation-items", id);
+    return deleted;
   },
 
   events: mockEvents,
@@ -166,6 +195,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       reminders: input.reminders ?? [60],
     };
     set({ events: [...get().events, event] });
+    apiCreate("events", event);
     return event;
   },
   updateEvent: (id, patch) => {
@@ -173,12 +203,15 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (!existing) return null;
     const updated = { ...existing, ...patch };
     set({ events: get().events.map((e) => (e.id === id ? updated : e)) });
+    apiUpdate("events", id, updated);
     return updated;
   },
   deleteEvent: (id) => {
     const before = get().events.length;
     set({ events: get().events.filter((e) => e.id !== id) });
-    return get().events.length < before;
+    const deleted = get().events.length < before;
+    if (deleted) apiDelete("events", id);
+    return deleted;
   },
 
   notes: initialNotes,
@@ -186,6 +219,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   addNote: (input) => {
     const note: Note = { id: `note-${Date.now()}`, title: input.title, content: input.content ?? "", date: new Date(), createdAt: new Date() };
     set({ notes: [note, ...get().notes] });
+    apiCreate("notes", note);
     return note;
   },
   updateNote: (id, patch) => {
@@ -193,12 +227,15 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (!existing) return null;
     const updated = { ...existing, ...patch };
     set({ notes: get().notes.map((n) => (n.id === id ? updated : n)) });
+    apiUpdate("notes", id, updated);
     return updated;
   },
   deleteNote: (id) => {
     const before = get().notes.length;
     set({ notes: get().notes.filter((n) => n.id !== id) });
-    return get().notes.length < before;
+    const deleted = get().notes.length < before;
+    if (deleted) apiDelete("notes", id);
+    return deleted;
   },
 
   tasks: initialTasks,
@@ -206,6 +243,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   addTask: (input) => {
     const task: Task = { id: `task-${Date.now()}`, title: input.title, completed: false, priority: input.priority ?? "medium", dueDate: input.dueDate ?? null, createdAt: new Date() };
     set({ tasks: [task, ...get().tasks] });
+    apiCreate("tasks", task);
     return task;
   },
   toggleTask: (id) => {
@@ -213,15 +251,18 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (!existing) return null;
     const updated = { ...existing, completed: !existing.completed };
     set({ tasks: get().tasks.map((t) => (t.id === id ? updated : t)) });
+    apiUpdate("tasks", id, updated);
     return updated;
   },
   deleteTask: (id) => {
     const before = get().tasks.length;
     set({ tasks: get().tasks.filter((t) => t.id !== id) });
-    return get().tasks.length < before;
+    const deleted = get().tasks.length < before;
+    if (deleted) apiDelete("tasks", id);
+    return deleted;
   },
 
-  violations: loadViolations(),
+  violations: [],
   addViolation: (data) => {
     const now = new Date().toISOString();
     const v: Violation = {
@@ -231,9 +272,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       createdAt: now,
       updatedAt: now,
     };
-    const next = [...get().violations, v];
-    set({ violations: next });
-    persistViolations(next);
+    set({ violations: [...get().violations, v] });
+    apiCreate("violations", v);
     return v;
   },
   updateViolation: (id, data) => {
@@ -242,12 +282,11 @@ export const useAppStore = create<AppState>((set, get) => ({
     const updated: Violation = { ...existing, ...data, updatedAt: new Date().toISOString() };
     if (data.status === "closed" && !existing.closedAt) updated.closedAt = new Date().toISOString();
     else if (data.status === "open") updated.closedAt = undefined;
-    const next = get().violations.map((v) => (v.id === id ? updated : v));
-    set({ violations: next });
-    persistViolations(next);
+    set({ violations: get().violations.map((v) => (v.id === id ? updated : v)) });
+    apiUpdate("violations", id, updated);
     return updated;
   },
-  emailSettings: loadEmailSettings(),
+  emailSettings: DEFAULT_EMAIL_SETTINGS,
   setEmailSettings: (patch) => {
     const next = { ...get().emailSettings, ...patch };
     set({ emailSettings: next });
@@ -259,10 +298,10 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
   deleteViolation: (id) => {
     const before = get().violations.length;
-    const next = get().violations.filter((v) => v.id !== id);
-    set({ violations: next });
-    persistViolations(next);
-    return next.length < before;
+    set({ violations: get().violations.filter((v) => v.id !== id) });
+    const deleted = get().violations.length < before;
+    if (deleted) apiDelete("violations", id);
+    return deleted;
   },
   complianceSystems: mockComplianceSystems,
   addComplianceSystem: (data) => {
@@ -272,6 +311,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       ...data,
     };
     set({ complianceSystems: [...get().complianceSystems, sys] });
+    apiCreate("compliance-systems", sys);
     return sys;
   },
   updateComplianceSystem: (id, patch) => {
@@ -279,12 +319,15 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (!existing) return null;
     const updated = { ...existing, ...patch };
     set({ complianceSystems: get().complianceSystems.map((s) => (s.id === id ? updated : s)) });
+    apiUpdate("compliance-systems", id, updated);
     return updated;
   },
   deleteComplianceSystem: (id) => {
     const before = get().complianceSystems.length;
     set({ complianceSystems: get().complianceSystems.filter((s) => s.id !== id) });
-    return get().complianceSystems.length < before;
+    const deleted = get().complianceSystems.length < before;
+    if (deleted) apiDelete("compliance-systems", id);
+    return deleted;
   },
   addSubcategory: (systemId, sub) => {
     const existing = get().complianceSystems.find((s) => s.id === systemId);
@@ -292,6 +335,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const newSub: Subcategory = { id: `sub-${Date.now()}`, ...sub };
     const updated = { ...existing, subcategories: [...existing.subcategories, newSub] };
     set({ complianceSystems: get().complianceSystems.map((s) => (s.id === systemId ? updated : s)) });
+    apiUpdate("compliance-systems", systemId, updated);
     return newSub;
   },
   updateSubcategory: (systemId, subId, patch) => {
@@ -305,6 +349,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       subcategories: existing.subcategories.map((x) => (x.id === subId ? updatedSub : x)),
     };
     set({ complianceSystems: get().complianceSystems.map((s) => (s.id === systemId ? updated : s)) });
+    apiUpdate("compliance-systems", systemId, updated);
     return updatedSub;
   },
   deleteSubcategory: (systemId, subId) => {
@@ -312,7 +357,44 @@ export const useAppStore = create<AppState>((set, get) => ({
     if (!existing) return false;
     const updated = { ...existing, subcategories: existing.subcategories.filter((x) => x.id !== subId) };
     set({ complianceSystems: get().complianceSystems.map((s) => (s.id === systemId ? updated : s)) });
-    return updated.subcategories.length < existing.subcategories.length;
+    const deleted = updated.subcategories.length < existing.subcategories.length;
+    if (deleted) apiUpdate("compliance-systems", systemId, updated);
+    return deleted;
+  },
+
+  hydrated: false,
+  hydrate: async () => {
+    try {
+      const [remediationItems, events, notes, tasks, violations, complianceSystems, emailSettings] = await Promise.all([
+        apiList<RemediationItem>("remediation-items"),
+        apiList<CalendarEvent>("events"),
+        apiList<Note>("notes"),
+        apiList<Task>("tasks"),
+        apiList<Violation>("violations"),
+        apiList<ComplianceSystem>("compliance-systems"),
+        apiGetEmailSettings(),
+      ]);
+      set({
+        remediationItems: remediationItems.length ? remediationItems : get().remediationItems,
+        events: (events.length ? events : get().events).map((e) => ({
+          ...e,
+          startDate: new Date(e.startDate),
+          endDate: new Date(e.endDate),
+        })),
+        notes: notes.map((n) => ({ ...n, date: new Date(n.date), createdAt: new Date(n.createdAt) })),
+        tasks: tasks.map((t) => ({
+          ...t,
+          dueDate: t.dueDate ? new Date(t.dueDate) : null,
+          createdAt: new Date(t.createdAt),
+        })),
+        violations,
+        complianceSystems: complianceSystems.length ? complianceSystems : get().complianceSystems,
+        emailSettings,
+        hydrated: true,
+      });
+    } catch (e) {
+      console.error("[hydrate] failed", e);
+    }
   },
 }));
 

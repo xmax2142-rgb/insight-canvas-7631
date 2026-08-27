@@ -12,6 +12,12 @@ dist
 dist-ssr
 *.local
 
+# Generated local SQLite database (schema/seed lives in db/cybergrc.sql, which stays committed)
+db/cybergrc.db
+db/cybergrc.db-journal
+db/cybergrc.db-wal
+db/cybergrc.db-shm
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { useAppStore } from "@/stores/appStore";
 import Index from "./pages/Index";
 import ViolationsHub from "./pages/ViolationsHub";
 import RemediationLogin from "./pages/RemediationLogin";
@@ -13,11 +15,15 @@ import Events from "./pages/Events";
 import ComplianceHub from "./pages/ComplianceHub";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
-import { ChatWidget } from "./components/ai/ChatWidget";
 
 const queryClient = new QueryClient();
 
-const App = () => (
+const App = () => {
+  useEffect(() => {
+    useAppStore.getState().hydrate();
+  }, []);
+
+  return (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
@@ -36,10 +42,10 @@ const App = () => (
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
-        <ChatWidget />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
-);
+  );
+};
 
 export default App;
