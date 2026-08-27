@@ -81,7 +81,7 @@ const ScrubLine = ({ text, className = "" }: { text: string; className?: string 
   </span>
 );
 
-const SECTION = "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8";
+const SECTION = "mx-auto w-full max-w-[88rem] px-4 sm:px-6 lg:px-8";
 const FRAME = "flex min-h-screen items-center py-24 lg:py-28";
 /**
  * Frame 00 carries the whole deck. Its height discounts the sticky header, which

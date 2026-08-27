@@ -25,7 +25,6 @@ import { format } from "date-fns";
 import {
   Activity,
   ArrowUpRight,
-  CalendarCheck,
   ChevronRight,
   Clock,
   ShieldAlert,
@@ -241,10 +240,10 @@ export function CommandDeck({ metrics }: { metrics: CommandMetrics }) {
       <div className="mt-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <div>
           <p className="sc-reveal sc-d1 sc-mono text-[11px] uppercase tracking-[0.34em] text-accent">
-            GRC Command Center
+            Posture, on the record.
           </p>
           <h1 className="sc-reveal sc-d2 mt-3 font-serif text-[2.25rem] font-bold leading-[1.04] tracking-tight sm:text-[2.9rem] lg:text-[3.4rem]">
-            Posture, <span className="text-primary text-glow">on the record.</span>
+            GRC Command Center
           </h1>
         </div>
 

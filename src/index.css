@@ -664,7 +664,7 @@ All colors MUST be HSL.
 
   /* Card and section labels — 11px at 0.16em, not micro-type at 0.24em. */
   .sc-label {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.4;
     letter-spacing: 0.16em;
     text-transform: uppercase;
